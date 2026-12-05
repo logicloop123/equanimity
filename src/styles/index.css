@@ -1,0 +1,108 @@
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/* ───────────── EQUANIMITY design tokens ───────────── */
+@theme {
+  --color-ink: #0b0b0c;          /* black */
+  --color-charcoal: #16161a;     /* deep charcoal */
+  --color-slate: #23232a;        /* raised charcoal */
+  --color-ivory: #ece6d9;        /* warm ivory */
+  --color-parchment: #d9d1c1;    /* dimmer ivory */
+  --color-stone: #8b877f;        /* muted grey */
+  --color-ash: #5c5952;          /* darker grey */
+  --color-gold: #b8975a;         /* antique gold */
+  --color-gold-soft: #cfb27a;
+  --color-bronze: #8c6a43;       /* subtle bronze */
+
+  --font-serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 500; line-height: 1.1; }
+
+::selection { background: var(--color-gold); color: var(--color-ink); }
+
+:focus-visible { outline: 1px solid var(--color-gold); outline-offset: 4px; }
+
+/* Paper grain — a faint texture over the whole site, like a lit paper screen */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Lit paper screen behind the silhouettes */
+.screen-light {
+  background:
+    radial-gradient(ellipse 70% 60% at 65% 30%, #d8d3c8 0%, #a9a59c 38%, #5e5b55 75%, #2a2927 100%);
+}
+
+/* Small caps label used above headings */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* Thin classical rule with a diamond in the middle */
+.rule {
+  display: flex; align-items: center; gap: 0.9rem; color: var(--color-gold);
+}
+.rule::before, .rule::after {
+  content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, currentColor 40%, currentColor 60%, transparent);
+  opacity: 0.55;
+}
+
+/* Gold underline that draws in on hover */
+.link-draw {
+  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-stage), color 0.3s;
+}
+.link-draw:hover, .link-draw:focus-visible { background-size: 100% 1px; }
+
+/* Slow breathing glow for the moon */
+@keyframes moon-breathe { 0%, 100% { opacity: 0.92; } 50% { opacity: 1; } }
+@keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+.animate-drift { animation: drift 38s ease-in-out infinite alternate; }
+.animate-sway { animation: sway 7s ease-in-out infinite; transform-origin: top center; }
+.animate-moon { animation: moon-breathe 9s ease-in-out infinite; }
+
+@keyframes flicker { 0%, 100% { transform: scaleY(1) skewX(0deg); } 30% { transform: scaleY(1.08) skewX(-3deg); } 60% { transform: scaleY(0.94) skewX(2deg); } }
+.flame { animation: flicker 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
