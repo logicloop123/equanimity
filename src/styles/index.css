@@ -8,16 +8,17 @@
 
 /* ───────────── EQUANIMITY design tokens ───────────── */
 @theme {
-  --color-ink: #0b0b0c;          /* black */
-  --color-charcoal: #16161a;     /* deep charcoal */
-  --color-slate: #23232a;        /* raised charcoal */
-  --color-ivory: #ece6d9;        /* warm ivory */
-  --color-parchment: #d9d1c1;    /* dimmer ivory */
-  --color-stone: #8b877f;        /* muted grey */
-  --color-ash: #5c5952;          /* darker grey */
-  --color-gold: #b8975a;         /* antique gold */
-  --color-gold-soft: #cfb27a;
-  --color-bronze: #8c6a43;       /* subtle bronze */
+  /* Black & white, like a shadow-puppet screen: soft greys rather than deep black */
+  --color-ink: #1c1c1c;          /* soft black (page background) */
+  --color-charcoal: #262626;     /* charcoal grey */
+  --color-slate: #313131;        /* raised grey */
+  --color-ivory: #f1f1ef;        /* paper white */
+  --color-parchment: #d6d6d3;    /* light grey text */
+  --color-stone: #9d9d9a;        /* muted grey */
+  --color-ash: #727270;          /* darker grey */
+  --color-gold: #d2d0ca;         /* accent: moonlight silver */
+  --color-gold-soft: #e6e5e1;
+  --color-bronze: #8f8e8a;       /* subtle grey */
 
   --font-serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
@@ -27,16 +28,16 @@
 
 /* Light theme — "parchment by day". Same layout, inverted tones. */
 [data-theme='light'] {
-  --color-ink: #efe9dd;
-  --color-charcoal: #e5ddcd;
-  --color-slate: #dbd2c0;
-  --color-ivory: #1b1a18;
-  --color-parchment: #36332e;
-  --color-stone: #5f5a51;
-  --color-ash: #7d776c;
-  --color-gold: #85652d;
-  --color-gold-soft: #74572a;
-  --color-bronze: #7a5a35;
+  --color-ink: #ecebe8;
+  --color-charcoal: #e0dfdc;
+  --color-slate: #d4d3cf;
+  --color-ivory: #1a1a1a;
+  --color-parchment: #333332;
+  --color-stone: #5e5e5c;
+  --color-ash: #7c7c79;
+  --color-gold: #3a3a39;
+  --color-gold-soft: #2a2a29;
+  --color-bronze: #6a6a68;
 }
 [data-theme='light'] [class*='border-white'] { border-color: rgb(0 0 0 / 0.12); }
 [data-theme='light'] [class*='divide-white'] > * + * { border-color: rgb(0 0 0 / 0.12); }

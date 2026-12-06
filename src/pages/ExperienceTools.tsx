@@ -5,14 +5,15 @@ import { PageHero } from '../components/layout/Layout'
 import { Button, Reveal, Rule } from '../components/ui'
 import { Stage } from '../components/scenes/Stage'
 import { QuoteBlock } from '../components/ui/extras'
-import { controlItems, debates, mementoReflections, negativeVisualisation, pausePassages, pausePrompts, stoicTest } from '../content/experiences'
+import { controlItems, debates, mementoReflections, negativeVisualisation, pausePassages, pausePrompts, premeditatioQuestions, stoicTest, viewFromAbove } from '../content/experiences'
+import { newEntry, upsertEntry } from '../lib/journal'
 import { scenarios } from '../content/practice'
 import type { ControlItem } from '../content/types'
 import { sfx } from '../lib/sound'
 import { logActivity, useLocal } from '../lib/store'
 
 const btn = 'inline-flex items-center gap-2 border border-ivory/30 px-6 py-3 text-[0.68rem] uppercase tracking-[0.24em] text-parchment transition-colors hover:border-gold hover:text-gold'
-const solid = 'inline-flex items-center gap-2 bg-ivory px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.28em] text-ink transition-colors hover:bg-gold'
+const solid = 'inline-flex items-center gap-2 bg-ivory px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.28em] text-ink transition-colors hover:bg-gold disabled:opacity-40'
 
 function Shell({ stage, eyebrow, title, intro, children }: { stage: Parameters<typeof PageHero>[0]['stage']; eyebrow?: string; title: string; intro: ReactNode; children: ReactNode }) {
   return (
@@ -371,6 +372,95 @@ export function Debates() {
           )
         })}
       </div>
+    </Shell>
+  )
+}
+
+/* ───────── The View From Above ───────── */
+export function ViewFromAbove() {
+  const [step, setStep] = useState(0)
+  const s = viewFromAbove[step]
+  const last = step === viewFromAbove.length - 1
+  // how far we have risen: 0 = here, 1 = the cosmos; "Return" comes back down
+  const height = last ? 0 : step / (viewFromAbove.length - 2)
+  return (
+    <>
+      <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 pt-24">
+        <div className="absolute inset-0 transition-opacity duration-[2000ms]" style={{ opacity: 0.55 - height * 0.45 }}><Stage name="mountain" /></div>
+        <div className="absolute inset-0 bg-ink/50" />
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          {Array.from({ length: 70 }, (_, n) => (
+            <circle key={n} cx={`${(n * 37) % 100}%`} cy={`${(n * 61) % 100}%`} r={n % 5 === 0 ? 1.4 : 0.8} fill="var(--color-ivory)"
+              style={{ opacity: height > 0.6 ? 0.25 + (n % 4) * 0.15 : 0, transition: 'opacity 2s' }} />
+          ))}
+        </svg>
+        <div className="relative w-full max-w-2xl text-center">
+          <p className="eyebrow">Experiences · The View From Above</p>
+          <div className="relative mx-auto my-12 flex h-56 w-56 items-center justify-center" aria-hidden>
+            {[1, 0.72, 0.48, 0.28].map((r, n) => (
+              <span key={r} className="absolute rounded-full border border-gold/40 transition-all duration-[1800ms]"
+                style={{ width: `${r * 100}%`, height: `${r * 100}%`, transform: `scale(${1 - height * 0.85 * (1 - n * 0.15)})`, opacity: 0.35 + n * 0.15 }} />
+            ))}
+            <span className="absolute h-2 w-2 rounded-full bg-ivory transition-all duration-[1800ms]" style={{ transform: `scale(${1 - height * 0.7})` }} />
+          </div>
+          <p className="font-serif text-xl italic text-gold-soft">{s.scale}</p>
+          <p className="mx-auto mt-4 min-h-[7rem] max-w-xl font-serif text-2xl leading-snug text-ivory md:text-3xl" aria-live="polite">{s.text}</p>
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            {step > 0 && <button type="button" className={btn} onClick={() => setStep(step - 1)}>Back</button>}
+            {!last ? <button type="button" className={solid} onClick={() => { setStep(step + 1); sfx('reveal') }}>{step === 0 ? 'Begin to rise' : 'Rise further'}</button>
+              : <button type="button" className={btn} onClick={() => { setStep(0); logActivity('experience', 'Took the View From Above', '/experiences/view-from-above') }}>Again</button>}
+          </div>
+          <p className="mt-6 text-xs text-ash">Step {step + 1} of {viewFromAbove.length} · take your time with each one</p>
+        </div>
+      </section>
+      <section className="px-6 py-20 lg:px-10">
+        <div className="mx-auto max-w-3xl">
+          <QuoteBlock id="m-4-33" size="sm" actions={false} />
+          <p className="mt-10 text-stone">The aim is not to dismiss your problems, but to see them within a wider context. Marcus Aurelius returned to this kind of reflection again and again in his notebooks.</p>
+          <div className="mt-10 flex flex-wrap gap-4"><Button to={`/journal?prompt=${encodeURIComponent('Seen from above, how does my problem look now?')}`}>Write about it</Button><Button to="/experiences" variant="ghost">All experiences</Button></div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+/* ───────── Premeditatio Malorum ───────── */
+type Plan = Record<(typeof premeditatioQuestions)[number]['id'], string>
+const emptyPlan: Plan = { fear: '', likely: '', prevent: '', respond: '', within: '' }
+export function Premeditatio() {
+  const [plan, setPlan] = useLocal<Plan>('premeditatio-draft', emptyPlan)
+  const [saved, setSaved] = useState(false)
+  const filled = Object.values(plan).some((v) => v.trim())
+  const save = () => {
+    const e = newEntry('free')
+    e.title = `Premeditatio — ${plan.fear.trim().slice(0, 50) || 'a worry'}`
+    e.body = premeditatioQuestions.filter((q) => plan[q.id].trim()).map((q) => `${q.q}\n${plan[q.id].trim()}`).join('\n\n')
+    upsertEntry(e)
+    setPlan(emptyPlan)
+    setSaved(true)
+    sfx('save')
+    logActivity('experience', 'Planned calmly with Premeditatio Malorum', '/experiences/premeditatio')
+  }
+  return (
+    <Shell stage="temple" title="Premeditatio Malorum" intro="The Stoics rehearsed difficulties in advance — not to dwell on them, but so they could not take them by surprise.">
+      <QuoteBlock id="s-13-4" size="sm" actions={false} />
+      <p className="mt-10 border-l border-bronze/70 pl-5 text-stone">Keep this brief and practical. If a fear feels overwhelming or keeps returning, please talk to someone you trust or a professional.</p>
+      <div className="mt-12 space-y-10">
+        {premeditatioQuestions.map((q, n) => (
+          <label key={q.id} className="block">
+            <span className="flex gap-4 font-serif text-2xl text-ivory"><span className="text-gold">{n + 1}.</span>{q.q}</span>
+            <span className="mt-1 block pl-9 text-sm text-stone">{q.hint}</span>
+            <textarea value={plan[q.id]} onChange={(e) => { setPlan({ ...plan, [q.id]: e.target.value }); setSaved(false) }} rows={2}
+              className="mt-3 w-full resize-y border-0 border-b border-white/15 bg-transparent font-serif text-xl text-parchment focus:border-gold focus:outline-none" />
+          </label>
+        ))}
+      </div>
+      <div className="mt-12 flex flex-wrap items-center gap-4" aria-live="polite">
+        <button type="button" className={solid} disabled={!filled} onClick={save}>Save to The Quiet Page</button>
+        {filled && <button type="button" className={btn} onClick={() => setPlan(emptyPlan)}>Clear</button>}
+        {saved && <p className="text-sm text-gold">Saved privately in <Link to="/journal#entries" className="link-draw">The Quiet Page</Link>.</p>}
+      </div>
+      <p className="mt-6 text-xs text-ash">Your answers are kept as a draft in this browser until you save or clear them.</p>
     </Shell>
   )
 }

@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { canSpeak, defaultVoicePrefs, speak, stopSpeaking, voiceSample, voicesReady, type VoicePrefs } from '../lib/speech'
 import { Download, Trash2 } from 'lucide-react'
 import { PageHero } from '../components/layout/Layout'
 import { applyTheme } from '../components/ui/extras'
@@ -66,6 +67,8 @@ export default function Settings() {
             <p className="mt-4 text-sm text-stone">Sound is off by default and softens automatically while you read or write.</p>
           </div>
 
+          <VoiceSettings />
+
           <div>
             <p className="eyebrow">Your data on this device</p>
             <p className="mt-4 text-parchment">The Quiet Page holds <span className="text-ivory">{count}</span> {count === 1 ? 'page' : 'pages'}. Clearing your browser’s site data will erase everything, so export a copy from time to time.</p>
@@ -90,5 +93,37 @@ export default function Settings() {
         </div>
       </section>
     </>
+  )
+}
+
+function VoiceSettings() {
+  const [prefs, setPrefs] = useLocal<VoicePrefs>('voice', defaultVoicePrefs)
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => { voicesReady().then(setVoices); return () => stopSpeaking() }, [])
+  if (!canSpeak()) return null
+  const p = { ...defaultVoicePrefs, ...prefs }
+  const preview = () => {
+    if (playing) { stopSpeaking(); setPlaying(false); return }
+    setPlaying(true)
+    speak(voiceSample, () => setPlaying(false))
+  }
+  return (
+    <div>
+      <p className="eyebrow">Reading voice</p>
+      <p className="mt-4 text-parchment">The voice used by every “Listen” button. It reads slowly, one sentence at a time, with gentle pauses.</p>
+      <div className="mt-6 space-y-5">
+        <label className="block text-sm text-stone">Voice
+          <select value={p.voice} onChange={(e) => setPrefs({ ...p, voice: e.target.value })} className="mt-2 block w-full border-0 border-b border-white/15 bg-transparent py-2 text-ivory focus:border-gold focus:outline-none [&>option]:bg-charcoal">
+            <option value="auto">Automatic — the most natural voice on this device</option>
+            {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+          </select></label>
+        <label className="block text-sm text-stone">Speed
+          <input type="range" min={0.7} max={1} step={0.05} value={p.rate} onChange={(e) => setPrefs({ ...p, rate: +e.target.value })} className="mt-2 w-full accent-[var(--color-gold)]" aria-valuetext={p.rate <= 0.8 ? 'Very slow' : p.rate <= 0.9 ? 'Calm' : 'Normal'} />
+          <span className="mt-1 flex justify-between text-xs text-ash"><span>Slower</span><span>Normal</span></span></label>
+        <button type="button" onClick={preview} className={btn}>{playing ? 'Stop' : 'Hear a sample'}</button>
+      </div>
+      <p className="mt-4 text-sm text-stone">Voices come from your device and browser. The most natural ones are the “Natural” voices in Microsoft Edge on Windows, and the “Enhanced” or “Premium” voices on iPhone and Mac (Settings → Accessibility → Spoken Content → Voices).</p>
+    </div>
   )
 }

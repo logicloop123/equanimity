@@ -8,7 +8,29 @@ export const experienceList: { slug: string; title: string; line: string; stage:
   { slug: 'scenarios', title: 'What Would a Stoic Do?', line: 'Five everyday dilemmas, and why one response is wiser.', stage: 'colosseum' },
   { slug: 'stoic-test', title: 'The Stoic Test', line: 'Twenty questions on ideas, people and practice.', stage: 'mountain' },
   { slug: 'debates', title: 'Stoic Debates', line: 'Five open questions. Weigh both sides, then decide for yourself.', stage: 'academy' },
+  { slug: 'view-from-above', title: 'The View From Above', line: 'Rise slowly above your worries — and see them in proportion.', stage: 'mountain' },
+  { slug: 'premeditatio', title: 'Premeditatio Malorum', line: 'Name a fear, plan calmly for it, and find what is still yours.', stage: 'temple' },
 ]
+
+/** The View From Above — original guided text, inspired by a practice found in Marcus Aurelius. */
+export const viewFromAbove = [
+  { scale: 'Here', text: 'Bring to mind what is troubling you. Let it be as large as it feels. Now notice where you are: the room, the chair, the light around you.' },
+  { scale: 'Your street', text: 'Rise a little. See the roof above you, the street outside, people in their homes — each carrying their own day, their own worries.' },
+  { scale: 'Your city', text: 'Rise further. Roads become threads; buildings become a pattern. Thousands of lives are unfolding at once, and yours is one of them.' },
+  { scale: 'Your country', text: 'Higher still. Rivers, mountains, coastlines. Weather moving slowly across the land. Morning in one place, evening in another.' },
+  { scale: 'The Earth', text: 'Now the whole Earth turns quietly beneath you — oceans, clouds, the thin glow of the atmosphere. Every human story ever told happened here.' },
+  { scale: 'The cosmos', text: 'Rise into the dark. The Earth is a small bright point among countless others. Time stretches back and forward far beyond any single life.' },
+  { scale: 'Return', text: 'Now come slowly back — through the sky, the country, the city, the street — to your room and your breath. Look again at what troubled you. Is it the same size?' },
+]
+
+/** Premeditatio Malorum — a calm planning sheet (original questions). */
+export const premeditatioQuestions = [
+  { id: 'fear', q: 'What am I worried might happen?', hint: 'Name it plainly, in one or two sentences.' },
+  { id: 'likely', q: 'How likely is it, honestly?', hint: 'Not how it feels — how likely it actually is.' },
+  { id: 'prevent', q: 'What could I do now to make it less likely?', hint: 'Small, practical steps.' },
+  { id: 'respond', q: 'If it did happen, how would I respond?', hint: 'The first few things you would do.' },
+  { id: 'within', q: 'Even then, what would still be within my control?', hint: 'Your choices, your character, the people who would help.' },
+] as const
 
 /**
  * Content for the interactive experiences. All original writing for Equanimity.

@@ -13,6 +13,7 @@ import { featuredPhilosophers, philosopherName, philosophers } from '../content/
 import { courses } from '../content/practice'
 import { formatLongDate, pickForToday, todayKey } from '../lib/daily'
 import { sfx } from '../lib/sound'
+import type { StageName } from '../content/types'
 import { logActivity } from '../lib/store'
 
 export default function Home() {
@@ -33,11 +34,25 @@ export default function Home() {
   )
 }
 
-/* 0 ─ Hero */
+/* 0 ─ Hero: a different scene greets you each time you open the site */
+const heroScenes: StageName[] = ['hero', 'mountain', 'garden', 'temple', 'horizon', 'academy', 'colosseum']
+function pickHeroScene(): StageName {
+  const last = sessionStorage.getItem('equanimity:hero-scene') ?? localStorage.getItem('equanimity:hero-scene')
+  const options = heroScenes.filter((s) => s !== last)
+  const next = options[Math.floor(Math.random() * options.length)]
+  localStorage.setItem('equanimity:hero-scene', next)
+  sessionStorage.setItem('equanimity:hero-scene', next)
+  return next
+}
+let sessionScene: StageName | null = null // keep the same scene while moving around within one visit
+
 function Hero() {
+  const [scene] = useState<StageName>(() => (sessionScene ??= pickHeroScene()))
   return (
     <section className="relative h-[100svh] min-h-[640px] overflow-hidden">
-      <Stage name="hero" curtains />
+      <motion.div key={scene} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6 }}>
+        <Stage name={scene} curtains />
+      </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/45 to-transparent max-md:bg-ink/55" />
       <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent" />
 

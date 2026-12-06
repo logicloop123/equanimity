@@ -14,7 +14,7 @@ const MoodIndex = lazy(() => import('./pages/MoodIndex'))
 const MoodPage = lazy(() => import('./pages/MoodPage'))
 const Wisdom = lazy(() => import('./pages/Wisdom'))
 const Experiences = lazy(() => import('./pages/Experiences'))
-const tool = (name: 'ControlGame' | 'ThePause' | 'MementoMori' | 'NegativeVisualisation' | 'Scenarios' | 'StoicTestPage' | 'Debates') =>
+const tool = (name: 'ControlGame' | 'ThePause' | 'MementoMori' | 'NegativeVisualisation' | 'Scenarios' | 'StoicTestPage' | 'Debates' | 'ViewFromAbove' | 'Premeditatio') =>
   lazy(() => import('./pages/ExperienceTools').then((m) => ({ default: m[name] })))
 const ControlGame = tool('ControlGame')
 const ThePause = tool('ThePause')
@@ -23,6 +23,8 @@ const NegativeVisualisation = tool('NegativeVisualisation')
 const Scenarios = tool('Scenarios')
 const StoicTestPage = tool('StoicTestPage')
 const Debates = tool('Debates')
+const ViewFromAbove = tool('ViewFromAbove')
+const Premeditatio = tool('Premeditatio')
 const Journal = lazy(() => import('./pages/Journal'))
 const Library = lazy(() => import('./pages/Library'))
 const ArticlePage = lazy(() => import('./pages/ArticlePage'))
@@ -45,6 +47,8 @@ const titles: Record<string, string> = {
   '/experiences/scenarios': 'What Would a Stoic Do? — EQUANIMITY',
   '/experiences/stoic-test': 'The Stoic Test — EQUANIMITY',
   '/experiences/debates': 'Stoic Debates — EQUANIMITY',
+  '/experiences/view-from-above': 'The View From Above — EQUANIMITY',
+  '/experiences/premeditatio': 'Premeditatio Malorum — EQUANIMITY',
   '/journal': 'The Quiet Page — EQUANIMITY',
   '/library': 'The Stoic Library — EQUANIMITY',
   '/journey': 'My Journey — EQUANIMITY',
@@ -86,6 +90,8 @@ export default function App() {
           <Route path="experiences/scenarios" element={<Scenarios />} />
           <Route path="experiences/stoic-test" element={<StoicTestPage />} />
           <Route path="experiences/debates" element={<Debates />} />
+          <Route path="experiences/view-from-above" element={<ViewFromAbove />} />
+          <Route path="experiences/premeditatio" element={<Premeditatio />} />
           <Route path="journal" element={<Journal />} />
           <Route path="library" element={<Library />} />
           <Route path="library/:slug" element={<ArticlePage />} />
