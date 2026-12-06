@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { PageHero } from '../components/layout/Layout'
-import { InPreparation, Reveal, SectionHeading } from '../components/ui'
-import { exercises, scenarios } from '../content/practice'
+import { Reveal, SectionHeading } from '../components/ui'
+import { Stage } from '../components/scenes/Stage'
+import { exercises } from '../content/practice'
+import { experienceList } from '../content/experiences'
 
 export default function Experiences() {
   return (
@@ -10,9 +12,20 @@ export default function Experiences() {
       <PageHero stage="colosseum" eyebrow="Experiences" title="Philosophy, practised" intro="The Stoics believed philosophy is proven in conduct, not conversation. These are places to practise." />
 
       <section className="px-6 py-20 lg:px-10">
-        <div className="mx-auto max-w-3xl">
-          <SectionHeading align="left" eyebrow="A first round" title="What would a Stoic do?" intro="Five everyday situations. Choose a response, then read why." />
-          <ScenarioRound />
+        <div className="mx-auto grid max-w-[1300px] gap-px bg-white/5 sm:grid-cols-2 lg:grid-cols-3">
+          {experienceList.map((x, i) => (
+            <Reveal key={x.slug} delay={(i % 3) * 0.08}>
+              <Link to={`/experiences/${x.slug}`} className="group relative block aspect-[4/3] overflow-hidden bg-ink">
+                <div className="absolute inset-0 opacity-55 transition-all duration-1000 group-hover:scale-[1.04] group-hover:opacity-90"><Stage name={x.stage} /></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-8">
+                  <h2 className="text-3xl text-ivory group-hover:text-gold">{x.title}</h2>
+                  <p className="mt-2 text-sm text-parchment">{x.line}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.24em] text-stone group-hover:text-gold">Begin <ArrowRight className="h-3.5 w-3.5" /></span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </section>
 
@@ -31,85 +44,16 @@ export default function Experiences() {
                   <ChevronDown className="h-4 w-4 text-stone transition-transform group-open:rotate-180" />
                 </summary>
                 <ol className="mt-6 space-y-3 pl-10">
-                  {e.steps.map((s, i) => (
-                    <li key={s} className="flex gap-4 text-parchment"><span className="text-stone">{i + 1}.</span>{s}</li>
-                  ))}
+                  {e.steps.map((s, i) => <li key={s} className="flex gap-4 text-parchment"><span className="text-stone">{i + 1}.</span>{s}</li>)}
                 </ol>
                 {e.closing && <p className="mt-5 pl-10 font-serif italic text-stone">{e.closing}</p>}
+                <Link to={`/journal?prompt=${encodeURIComponent(e.steps[0])}`} className="link-draw ml-10 mt-5 inline-block text-sm text-gold">Write it in The Quiet Page</Link>
               </details>
             ))}
           </div>
-          <div className="mt-16">
-            <InPreparation phase={7}>
-              The full Dichotomy of Control experience (50+ scenarios across career, study, relationships and daily life), Memento Mori,
-              Negative Visualisation, The Pause with guided breathing, The Stoic Test and Stoic Debates.
-            </InPreparation>
-          </div>
+          <p className="mt-12 text-sm text-ash">These exercises support reflection. They are not a substitute for professional mental healthcare.</p>
         </div>
       </section>
     </>
-  )
-}
-
-function ScenarioRound() {
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const done = Object.keys(answers).length
-  const right = scenarios.filter((s) => answers[s.id] === s.preferred).length
-
-  return (
-    <div className="mt-12 space-y-14">
-      {scenarios.map((s, n) => {
-        const chosen = answers[s.id]
-        const answered = chosen !== undefined
-        return (
-          <Reveal key={s.id}>
-            <fieldset>
-              <legend className="w-full">
-                <span className="eyebrow">Scenario {n + 1} · {s.title}</span>
-                <span className="mt-3 block font-serif text-2xl text-ivory">{s.situation}</span>
-              </legend>
-              <div className="mt-6 space-y-2">
-                {s.options.map((o, i) => {
-                  const isPreferred = i === s.preferred
-                  const style = !answered
-                    ? 'border-white/10 hover:border-gold/70 hover:bg-white/[0.02]'
-                    : isPreferred
-                      ? 'border-gold bg-gold/10 text-ivory'
-                      : i === chosen
-                        ? 'border-white/25 text-stone'
-                        : 'border-white/5 text-ash'
-                  return (
-                    <button
-                      key={o}
-                      type="button"
-                      disabled={answered}
-                      onClick={() => setAnswers((a) => ({ ...a, [s.id]: i }))}
-                      className={`flex w-full items-center gap-4 border px-5 py-3.5 text-left text-parchment transition-all duration-300 disabled:cursor-default ${style}`}
-                    >
-                      <span className="font-serif text-gold">{'ABCD'[i]}</span>
-                      <span className="flex-1">{o}</span>
-                      {answered && isPreferred && <Check className="h-4 w-4 text-gold" />}
-                    </button>
-                  )
-                })}
-              </div>
-              {answered && (
-                <p className="mt-5 border-l border-gold/60 pl-5 text-parchment" aria-live="polite">
-                  <span className="mr-2 text-[0.68rem] uppercase tracking-[0.22em] text-gold">{chosen === s.preferred ? 'A Stoic choice' : 'Consider'}</span>
-                  {s.explanation}
-                </p>
-              )}
-            </fieldset>
-          </Reveal>
-        )
-      })}
-      {done === scenarios.length && (
-        <div className="border border-gold/30 p-8 text-center">
-          <p className="font-serif text-3xl text-ivory">{right} of {scenarios.length}</p>
-          <p className="mt-2 text-stone">This is not a test of worth — only a mirror. Each answer is a small rehearsal for the real moment.</p>
-          <button type="button" onClick={() => setAnswers({})} className="link-draw mt-6 text-sm text-gold">Begin again</button>
-        </div>
-      )}
-    </div>
   )
 }

@@ -22,6 +22,18 @@ export const virtues: Virtue[] = [
     ],
     reflection: 'What am I assuming to be true without actually knowing?',
     practice: 'Before making an important decision, write down the facts, your assumptions and the possible consequences.',
+    example: {
+      title: 'The silent manager',
+      text: 'Your manager walks past without saying hello. The first impression says: "They are unhappy with my work." Wisdom separates the fact (they did not greet you) from the assumption (they are unhappy). Perhaps they were distracted, worried, or simply did not see you. You do not react to a story you have not checked.',
+    },
+    quotes: ['e-ench-5', 'm-8-47', 's-71-2'],
+    exercise: [
+      'Choose a situation that is troubling you.',
+      'Write down only the facts — what a camera would have recorded.',
+      'Now write down your assumptions about those facts.',
+      'For each assumption, ask: what evidence do I have?',
+      'Decide on one action based only on the facts.',
+    ],
   },
   {
     slug: 'courage',
@@ -44,6 +56,18 @@ export const virtues: Virtue[] = [
     ],
     reflection: 'What would I do if fear were not making this decision for me?',
     practice: 'Identify one thing you have been avoiding and take a reasonable first step towards addressing it.',
+    example: {
+      title: 'The mistake no one saw',
+      text: 'You discover an error in a report you already submitted. Nobody has noticed. Courage is telling your team, correcting it, and accepting the discomfort — because honesty matters more than appearing flawless.',
+    },
+    quotes: ['e-disc-1-24', 's-13-4', 'e-ench-13'],
+    exercise: [
+      'Name one thing you have been avoiding because it feels uncomfortable.',
+      'Write the worst realistic outcome — not the catastrophe, the realistic one.',
+      'Write what you would do if it happened.',
+      'Write the smallest first step you could take today.',
+      'Take that step before the day ends.',
+    ],
   },
   {
     slug: 'justice',
@@ -66,6 +90,17 @@ export const virtues: Virtue[] = [
     ],
     reflection: 'Am I treating others with the same fairness I expect from them?',
     practice: 'Perform one thoughtful act without expecting recognition or reward.',
+    example: {
+      title: 'The credit in the meeting',
+      text: 'In a meeting, your manager praises you for an idea that was partly a colleague’s. Justice is saying so, even though the praise felt good — because fairness to others is part of your own character.',
+    },
+    quotes: ['m-8-59', 'm-6-6', 's-9-6'],
+    exercise: [
+      'Draw Hierocles’ circles: you, family, friends, community, humanity.',
+      'Write one name in each circle.',
+      'For one person in an outer circle, ask: how would I treat them if they were closer to me?',
+      'Do one fair or kind thing for that person this week.',
+    ],
   },
   {
     slug: 'temperance',
@@ -87,5 +122,17 @@ export const virtues: Virtue[] = [
     ],
     reflection: 'Am I choosing this because it is genuinely valuable, or simply because I desire it?',
     practice: 'Identify one unnecessary impulse today and consciously choose not to act on it.',
+    example: {
+      title: 'The late-night scroll',
+      text: 'It is midnight. You intended to sleep an hour ago, but one more video becomes twenty. Temperance is not harsh self-denial — it is noticing the impulse, remembering what you actually value (rest, a clear morning), and putting the phone down.',
+    },
+    quotes: ['s-16-8', 's-5-5', 'e-ench-33'],
+    exercise: [
+      'Choose one habit that often takes more than you intended (food, phone, spending, shopping).',
+      'For one day, notice each time the impulse arrives.',
+      'Pause for ten seconds before acting on it.',
+      'Ask: need, or want? Valuable, or merely desired?',
+      'In the evening, note what you learned about the impulse.',
+    ],
   },
 ]

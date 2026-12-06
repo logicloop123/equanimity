@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Info } from 'lucide-react'
 import type { Provenance } from '../../content/types'
+import { sfx } from '../../lib/sound'
 
 /** Fades content gently upward when it scrolls into view. */
 export function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
@@ -31,9 +32,9 @@ export function Button({ to, children, variant = 'solid', className = '' }: BtnP
       : 'border border-ivory/40 text-ivory hover:border-gold hover:text-gold'
   const cls = `${base} ${styles} ${className}`
   if (to.startsWith('#')) {
-    return <a href={to} className={cls}>{children}</a>
+    return <a href={to} className={cls} onClick={() => sfx('click')}>{children}</a>
   }
-  return <Link to={to} className={cls}>{children}</Link>
+  return <Link to={to} className={cls} onClick={() => sfx('click')}>{children}</Link>
 }
 
 export function SectionHeading({ eyebrow, title, intro, align = 'center' }: { eyebrow: string; title: ReactNode; intro?: ReactNode; align?: 'center' | 'left' }) {

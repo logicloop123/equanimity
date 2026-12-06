@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, type ReactNode } from 'react'
+import { ambientFor, getSettings, setAmbient, setDuck, sfx, updateSettings } from '../../lib/sound'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Navbar } from './Navbar'
 import { brand, nav } from '../../content/site'
@@ -6,11 +7,43 @@ import { Stage } from '../scenes/Stage'
 import type { StageName } from '../../content/types'
 import { Reveal } from '../ui'
 
+/** Route-based ambience, a soft transition sound, and resuming audio after the first interaction. */
+function SoundManager() {
+  const { pathname } = useLocation()
+  const first = useRef(true)
+  useEffect(() => {
+    setAmbient(ambientFor(pathname))
+    setDuck(/^\/(journal|library\/)/.test(pathname) ? 0.45 : 1)
+    if (first.current) first.current = false
+    else sfx('transition')
+  }, [pathname])
+  useEffect(() => {
+    const wake = () => {
+      const s = getSettings()
+      if (s.effects || s.ambient) updateSettings({})
+      window.removeEventListener('pointerdown', wake)
+      window.removeEventListener('keydown', wake)
+    }
+    window.addEventListener('pointerdown', wake)
+    window.addEventListener('keydown', wake)
+    return () => { window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake) }
+  }, [])
+  return null
+}
+
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+      // pages load lazily, so wait briefly for the target to appear
+      let tries = 0
+      const find = () => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+        if (el) el.scrollIntoView({ behavior: 'smooth' })
+        else if (tries++ < 20) id = window.setTimeout(find, 100)
+      }
+      let id = window.setTimeout(find, 0)
+      return () => window.clearTimeout(id)
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
@@ -22,11 +55,14 @@ export function Layout() {
   return (
     <div className="grain min-h-screen bg-ink">
       <ScrollManager />
-      <Navbar />
+      <SoundManager />
+      <div className="focus-hide"><Navbar /></div>
       <main id="main">
-        <Outlet />
+        <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><span className="eyebrow animate-pulse">Equanimity</span></div>}>
+          <Outlet />
+        </Suspense>
       </main>
-      <Footer />
+      <div className="focus-hide"><Footer /></div>
     </div>
   )
 }

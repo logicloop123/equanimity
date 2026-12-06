@@ -1,89 +1,82 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ExternalLink } from 'lucide-react'
 import { PageHero } from '../components/layout/Layout'
-import { InPreparation, Reveal, SectionHeading } from '../components/ui'
-
-const books = [
-  {
-    title: 'Meditations',
-    author: 'Marcus Aurelius',
-    when: 'Written c. 170–180 CE, in Greek',
-    about: 'Private notes the emperor wrote to himself, never intended for publication — many probably during long military campaigns. Twelve short books of self-examination on duty, mortality, other people and the discipline of one’s own mind.',
-    translation: 'George Long (1862)',
-  },
-  {
-    title: 'Letters from a Stoic',
-    author: 'Seneca',
-    when: 'Written c. 63–65 CE, in Latin',
-    about: 'The Moral Letters to Lucilius: 124 letters to a younger friend, written in the last years of Seneca’s life. Warm, practical and personal — on time, friendship, wealth, grief, fear and the daily work of becoming better.',
-    translation: 'Richard M. Gummere (1917–1925)',
-  },
-  {
-    title: 'Discourses',
-    author: 'Epictetus, recorded by Arrian',
-    when: 'Early 2nd century CE, in Greek',
-    about: 'The teachings of Epictetus as written down by his student Arrian. Four books survive. Lively, direct and often confrontational, they return again and again to what is “up to us” and what is not.',
-    translation: 'George Long (1877) · Elizabeth Carter (1758)',
-  },
-  {
-    title: 'Enchiridion',
-    author: 'Epictetus, compiled by Arrian',
-    when: 'Early 2nd century CE, in Greek',
-    about: 'The “handbook”: a short summary of Epictetus’ teaching, designed to be kept close at hand. It opens with the distinction between what depends on us and what does not.',
-    translation: 'George Long (1877) · Elizabeth Carter (1758)',
-  },
-  {
-    title: 'On the Shortness of Life',
-    author: 'Seneca',
-    when: 'Mid-1st century CE, in Latin',
-    about: 'An essay addressed to Paulinus arguing that life is not short — we make it short by wasting it. A classic meditation on attention, busyness and how we spend our time.',
-    translation: 'Aubrey Stewart (1900)',
-  },
-]
-
-const categories = [
-  'Foundations', 'The Three Disciplines', 'The Four Virtues', 'Stoic Concepts', 'The Human Mind', 'The Philosophers',
-  'Life & Relationships', 'Personal Development', 'Stoicism in Modern Life', 'The Stoic Practice', 'Stoic Debates', 'The Reading Room',
-]
+import { Reveal, SectionHeading } from '../components/ui'
+import { QuoteBlock } from '../components/ui/extras'
+import { articles, books } from '../content/articles'
+import { useLocal } from '../lib/store'
 
 export default function Library() {
+  const cats = useMemo(() => ['All', ...Array.from(new Set(articles.map((a) => a.category)))], [])
+  const [cat, setCat] = useState('All')
+  const [marks] = useLocal<string[]>('bookmarks', [])
+  const list = articles.filter((a) => cat === 'All' || a.category === cat)
+
   return (
     <>
-      <PageHero stage="academy" eyebrow="Library" title="The Stoic Library" intro="Long-form reading for the patient: articles, debates, and the ancient texts themselves." />
+      <PageHero stage="academy" eyebrow="Library" title="The Stoic Library" intro="Long-form reading for the patient: essays, and the ancient texts themselves." />
 
       <section className="px-6 py-20 lg:px-10">
         <div className="mx-auto max-w-[1100px]">
-          <SectionHeading align="left" eyebrow="The Reading Room" title="The classical texts" intro="Only public-domain translations will be reproduced here. Modern translations are recommended, never copied." />
-          <div className="mt-14 divide-y divide-white/10 border-y border-white/10">
-            {books.map((b) => (
-              <Reveal key={b.title}>
-                <article className="grid gap-6 py-10 md:grid-cols-[1fr_1.6fr]">
-                  <div>
-                    <h3 className="font-serif text-3xl italic text-ivory">{b.title}</h3>
-                    <p className="mt-2 text-gold">{b.author}</p>
-                    <p className="mt-1 text-sm text-stone">{b.when}</p>
-                  </div>
-                  <div>
-                    <p className="text-parchment">{b.about}</p>
-                    <p className="mt-4 text-xs uppercase tracking-[0.2em] text-ash">Public-domain translation · {b.translation}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+          <SectionHeading align="left" eyebrow="Articles" title="Essays for the slow reader" intro="Original essays written for Equanimity. Every quotation is verified against a public-domain translation." />
+          <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Category">
+            {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`border px-3 py-1.5 text-[0.68rem] uppercase tracking-[0.2em] ${cat === c ? 'border-gold text-gold' : 'border-white/10 text-stone hover:text-ivory'}`}>{c}</button>)}
           </div>
+          <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
+            {list.map((a) => (
+              <li key={a.slug}>
+                <Link to={`/library/${a.slug}`} className="group grid gap-2 py-8 md:grid-cols-[12rem_1fr_auto] md:items-baseline md:gap-8">
+                  <span className="text-xs uppercase tracking-[0.2em] text-stone">{a.category} · {a.minutes} min{marks.includes(`article:${a.slug}`) ? ' · saved' : ''}</span>
+                  <span>
+                    <span className="block font-serif text-3xl text-ivory group-hover:text-gold">{a.title}</span>
+                    <span className="mt-2 block text-stone">{a.summary}</span>
+                  </span>
+                  <ArrowRight className="hidden h-4 w-4 text-stone group-hover:text-gold md:block" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="bg-charcoal px-6 py-20 lg:px-10">
+      <section id="reading-room" className="scroll-mt-24 bg-charcoal px-6 py-20 lg:px-10">
         <div className="mx-auto max-w-[1100px]">
-          <SectionHeading align="left" eyebrow="Articles" title="Twelve rooms of the library" />
-          <ol className="mt-12 grid gap-x-12 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c, i) => (
-              <li key={c} className="flex gap-4 border-b border-white/10 pb-4 font-serif text-xl text-parchment">
-                <span className="w-8 text-gold/80">{i + 1}</span>{c}
-              </li>
+          <SectionHeading align="left" eyebrow="The Reading Room" title="The classical texts" intro="Reading guides for the five essential books, with links to free public-domain translations. Modern translations are recommended, never copied." />
+          <div className="mt-14 divide-y divide-white/10 border-y border-white/10">
+            {books.map((b) => (
+              <Reveal key={b.slug}>
+                <details className="group py-10">
+                  <summary className="grid cursor-pointer list-none gap-6 md:grid-cols-[1fr_1.6fr] [&::-webkit-details-marker]:hidden">
+                    <div>
+                      <h3 className="font-serif text-3xl italic text-ivory group-hover:text-gold">{b.title}</h3>
+                      <p className="mt-2 text-gold">{b.author}</p>
+                      <p className="mt-1 text-sm text-stone">{b.when}</p>
+                    </div>
+                    <div>
+                      <p className="text-parchment">{b.about}</p>
+                      <p className="mt-4 text-xs uppercase tracking-[0.2em] text-ash">Public-domain translation · {b.translation}</p>
+                      <p className="mt-4 text-[0.68rem] uppercase tracking-[0.24em] text-gold group-open:hidden">Open reading guide +</p>
+                    </div>
+                  </summary>
+                  <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.6fr]">
+                    <div>
+                      <p className="eyebrow">Themes</p>
+                      <ul className="mt-4 space-y-2 text-parchment">{b.themes.map((t) => <li key={t}>— {t}</li>)}</ul>
+                      <a href={b.source.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm text-gold hover:text-ivory">
+                        {b.source.label} <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                    <div>
+                      <p className="eyebrow">Where to begin</p>
+                      <p className="mt-4 text-parchment">{b.begin}</p>
+                      <p className="eyebrow mt-10">A few passages</p>
+                      <div className="mt-6 space-y-8">{b.passages.map((p) => <QuoteBlock key={p} id={p} size="sm" />)}</div>
+                    </div>
+                  </div>
+                </details>
+              </Reveal>
             ))}
-          </ol>
-          <div className="mt-14">
-            <InPreparation phase={8}>Detailed articles with historical context, examples, references, key takeaways and reading guides for each classical text.</InPreparation>
           </div>
         </div>
       </section>

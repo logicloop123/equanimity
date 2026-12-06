@@ -3,14 +3,17 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, BookOpen, Check, ChevronDown, Compass, Feather, Lock } from 'lucide-react'
 import { Stage } from '../components/scenes/Stage'
-import { Button, ProvenanceTag, Reveal, Rule, SectionHeading } from '../components/ui'
+import { Button, Reveal, Rule, SectionHeading } from '../components/ui'
 import { aboutStoicism, brand, closingMessage, stages } from '../content/site'
-import { reflections } from '../content/wisdom'
+import { quotes } from '../content/quotes'
+import { dailyQuestions } from '../content/questions'
 import { moods } from '../content/moods'
 import { virtues } from '../content/virtues'
-import { featuredPhilosophers, philosophers } from '../content/philosophers'
+import { featuredPhilosophers, philosopherName, philosophers } from '../content/philosophers'
 import { courses } from '../content/practice'
 import { formatLongDate, pickForToday, todayKey } from '../lib/daily'
+import { sfx } from '../lib/sound'
+import { logActivity } from '../lib/store'
 
 export default function Home() {
   return (
@@ -130,8 +133,8 @@ function Introduction() {
 
 /* 2 ─ Today's Wisdom */
 function TodaysWisdom() {
-  const r = pickForToday(reflections)
-  const question = pickForToday(virtues).reflection
+  const q = pickForToday(quotes)
+  const question = pickForToday(dailyQuestions).q
   return (
     <section className="relative overflow-hidden bg-charcoal px-6 py-32 lg:py-44">
       <div className="pointer-events-none absolute inset-0 opacity-[0.16]">
@@ -145,9 +148,13 @@ function TodaysWisdom() {
         </Reveal>
         <Reveal delay={0.15}>
           <blockquote className="mt-14 font-serif text-3xl italic leading-snug text-ivory sm:text-4xl md:text-5xl">
-            “{r.text}”
+            “{q.text}”
           </blockquote>
-          <div className="mt-8 flex justify-center"><ProvenanceTag kind={r.provenance} /></div>
+          <p className="mt-8 text-sm text-stone">
+            <Link to={`/discover/philosophers/${q.philosopher}`} className="link-draw text-gold-soft">{philosopherName(q.philosopher)}</Link>, <em>{q.work}</em> {q.ref}
+            <span className="block text-xs text-ash">Translated by {q.translator} (public domain)</span>
+          </p>
+          <p className="mx-auto mt-8 max-w-2xl text-parchment">{q.meaning}</p>
         </Reveal>
         <Reveal delay={0.3}>
           <Rule className="mx-auto mt-16 max-w-xs" />
@@ -274,6 +281,8 @@ function Challenge() {
   const update = (s: 'accepted' | 'done') => {
     localStorage.setItem(key, s)
     setState(s)
+    sfx(s === 'done' ? 'complete' : 'click')
+    if (s === 'done') logActivity('challenge', `Practised: ${v.name.toLowerCase()} challenge`, '/')
   }
   return (
     <section className="px-6 py-32 lg:px-10 lg:py-44">
@@ -318,10 +327,10 @@ function LearningPaths() {
         <div className="mt-20 grid border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c, i) => (
             <Reveal key={c.slug} delay={(i % 3) * 0.1}>
-              <Link to={`/learn#${c.slug}`} className="group flex h-full flex-col border-b border-r border-white/10 p-10 transition-colors duration-500 hover:bg-white/[0.025]">
+              <Link to={`/learn/${c.slug}`} className="group flex h-full flex-col border-b border-r border-white/10 p-10 transition-colors duration-500 hover:bg-white/[0.025]">
                 <span className="font-serif text-5xl text-gold/70 transition-colors group-hover:text-gold">{c.number}</span>
                 <h3 className="mt-8 text-3xl text-ivory">{c.title}</h3>
-                <p className="mt-3 text-sm text-stone">{c.lessons.length} lessons · begins with “{c.lessons[0]}”</p>
+                <p className="mt-3 text-sm text-stone">{c.lessons.length} lessons · begins with “{c.lessons[0].title}”</p>
                 <span className="mt-auto inline-flex items-center gap-2 pt-10 text-[0.68rem] uppercase tracking-[0.24em] text-parchment">
                   View path <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1.5" />
                 </span>

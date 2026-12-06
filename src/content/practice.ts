@@ -1,31 +1,6 @@
-import type { Course, Exercise, GlossaryTerm, Scenario } from './types'
+import type { Exercise, GlossaryTerm, Scenario } from './types'
 
-export const courses: Course[] = [
-  {
-    slug: 'stoicism-for-beginners', number: 'I', title: 'Stoicism for Beginners', stage: 'academy',
-    lessons: ['What is Stoicism?', 'The Origins of Stoicism', 'The Three Roman Stoics', 'The Four Cardinal Virtues', 'Understanding the Dichotomy of Control', 'Stoicism and Everyday Life', 'Common Misunderstandings About Stoicism'],
-  },
-  {
-    slug: 'mastering-your-responses', number: 'II', title: 'Mastering Your Responses', stage: 'temple',
-    lessons: ['Events and Interpretations', 'Understanding First Impressions', 'Creating Space Before Reacting', 'Managing Anger', 'Dealing With Criticism', 'Practising Emotional Resilience'],
-  },
-  {
-    slug: 'the-art-of-discipline', number: 'III', title: 'The Art of Discipline', stage: 'mountain',
-    lessons: ['Understanding Discipline', 'Motivation Versus Consistency', 'Managing Desires', 'Building Habits', 'Dealing With Distractions', 'The Importance of Temperance'],
-  },
-  {
-    slug: 'acceptance-and-impermanence', number: 'IV', title: 'Acceptance and Impermanence', stage: 'garden',
-    lessons: ['Understanding Change', 'The Nature of Expectations', 'Dealing With Disappointment', 'Understanding Loss', 'Memento Mori', 'Appreciating the Present'],
-  },
-  {
-    slug: 'courage-and-resilience', number: 'V', title: 'Courage and Resilience', stage: 'colosseum',
-    lessons: ['Understanding Courage', 'Facing Uncertainty', 'Accepting Failure', 'Dealing With Rejection', 'Acting According to Principles', 'Developing Inner Strength'],
-  },
-  {
-    slug: 'living-with-purpose', number: 'VI', title: 'Living With Purpose', stage: 'horizon',
-    lessons: ['Understanding Your Values', 'What Makes a Life Meaningful?', 'Responsibility and Duty', 'Relationships and Justice', 'Using Time Wisely', 'Living Intentionally'],
-  },
-]
+export { courses } from './courses'
 
 export const exercises: Exercise[] = [
   {
