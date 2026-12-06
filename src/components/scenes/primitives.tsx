@@ -6,12 +6,12 @@ import type { ReactNode } from 'react'
 
 /* ── tones, from farthest to nearest ── */
 export const tone = {
-  far: '#8e8a81',
-  far2: '#77736b',
-  mid: '#5b5852',
-  near: '#35332f',
+  far: '#8f8f8d',
+  far2: '#787876',
+  mid: '#5c5c5a',
+  near: '#343433',
   front: '#0b0b0c',
-  hole: '#b9b4a9', // the lit screen seen through arches
+  hole: '#bdbdbb', // the lit screen seen through arches
 }
 
 /* deterministic random, so scenes look the same on every visit */
@@ -63,8 +63,8 @@ export function Moon({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   return (
     <g className="animate-moon">
       <circle cx={cx} cy={cy} r={r * 2.6} fill="url(#moonGlow)" />
-      <circle cx={cx} cy={cy} r={r} fill="#efe9dc" />
-      <g fill="#c9c2b3" opacity="0.14">
+      <circle cx={cx} cy={cy} r={r} fill="#efefed" />
+      <g fill="#c4c4c2" opacity="0.14">
         <ellipse cx={cx - r * 0.3} cy={cy - r * 0.2} rx={r * 0.22} ry={r * 0.16} />
         <ellipse cx={cx + r * 0.25} cy={cy + r * 0.3} rx={r * 0.15} ry={r * 0.12} />
         <ellipse cx={cx + r * 0.35} cy={cy - r * 0.35} rx={r * 0.09} ry={r * 0.07} />
@@ -74,14 +74,14 @@ export function Moon({ cx, cy, r }: { cx: number; cy: number; r: number }) {
 }
 
 /* ── Stylised cloud with a classical curl ── */
-export function Cloud({ x, y, s = 1, fill = '#5a5751' }: { x: number; y: number; s?: number; fill?: string }) {
+export function Cloud({ x, y, s = 1, fill = '#5b5b59' }: { x: number; y: number; s?: number; fill?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity="0.6">
       <path
         d="M -260 22 Q -200 12 -150 10 Q -120 -10 -80 -4 Q -60 -30 -20 -24 Q 10 -40 50 -28 Q 90 -36 110 -12 Q 170 -6 260 22 Z"
         fill={fill}
       />
-      <path d="M -30 -4 a 18 11 0 1 1 22 7" fill="none" stroke="#d8d2c5" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
+      <path d="M -30 -4 a 18 11 0 1 1 22 7" fill="none" stroke="#d8d8d6" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
     </g>
   )
 }
@@ -311,7 +311,7 @@ export function Branch({ x, y, flip = false, fill = tone.front, seed = 11 }: { x
 export function Sage({ x, base, s = 1, flip = false, fill = tone.front, string = false }: { x: number; base: number; s?: number; flip?: boolean; fill?: string; string?: boolean }) {
   return (
     <g transform={`translate(${x} ${base}) scale(${flip ? -s : s} ${s})`} fill={fill}>
-      {string && <line x1="0" y1="-185" x2="0" y2="-1100" stroke="#d8d2c5" strokeWidth={1 / s} opacity="0.3" />}
+      {string && <line x1="0" y1="-185" x2="0" y2="-1100" stroke="#d8d8d6" strokeWidth={1 / s} opacity="0.3" />}
       <path d="M -30 0 L -24 -58 L -31 -118 Q -27 -148 -11 -156 L 11 -156 Q 26 -148 24 -120 L 30 -60 L 36 0 Z" />
       <path d="M -24 -146 Q -40 -110 -34 -64 L -22 -70 Q -26 -110 -12 -140 Z" />
       <circle cx="0" cy="-170" r="13" />
@@ -374,7 +374,7 @@ export function Brazier({ x, base, s = 1, fill = tone.front }: { x: number; base
         <rect x="-9" y="-92" width="18" height="80" />
         <path d="M -46 -112 L 46 -112 Q 38 -88 0 -86 Q -38 -88 -46 -112 Z" />
       </g>
-      <path className="flame" d="M -16 -112 Q -22 -140 -4 -160 Q -6 -142 6 -136 Q 4 -156 14 -172 Q 26 -140 16 -112 Z" fill="#efe9dc" opacity="0.9" filter="url(#glow)" />
+      <path className="flame" d="M -16 -112 Q -22 -140 -4 -160 Q -6 -142 6 -136 Q 4 -156 14 -172 Q 26 -140 16 -112 Z" fill="#efefed" opacity="0.9" filter="url(#glow)" />
     </g>
   )
 }
@@ -404,7 +404,7 @@ export function Steps({ x, base, w, n = 4, h = 18, fill = tone.front, dir = 1 }:
 /* ── Puppet strings hanging from the flies ── */
 export function Strings({ xs }: { xs: number[] }) {
   return (
-    <g stroke="#d8d2c5" strokeWidth="1" opacity="0.18">
+    <g stroke="#d8d8d6" strokeWidth="1" opacity="0.18">
       {xs.map((x, i) => (
         <line key={i} x1={x} y1="0" x2={x + (i % 2 ? 4 : -3)} y2={420 + (i * 97) % 260} />
       ))}

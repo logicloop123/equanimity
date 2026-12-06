@@ -190,7 +190,7 @@ export const moods: Mood[] = [
     exercise: 'view-from-above', quotes: ['m-7-59', 'e-ench-8', 's-12-8'], related: ['living-according-to-nature'],
   },
   {
-    slug: 'sad', name: 'Sad', heading: 'When a heaviness settles in.', draft: true,
+    slug: 'sad', name: 'Sad', heading: 'When a heaviness settles in.',
     welcome: 'You do not need a reason to feel sad, and you do not need to hurry out of it. Stay as long as you like.',
     body: [
       'Sadness does not always arrive with a clear reason. Sometimes it follows a loss; sometimes it simply appears.',
@@ -205,7 +205,7 @@ export const moods: Mood[] = [
     exercise: 'view-from-above', quotes: ['m-8-47', 'm-7-59', 'e-ench-43'], related: ['stoic-approach-to-love'],
   },
   {
-    slug: 'stressed', name: 'Stressed', heading: 'When pressure narrows your view.', draft: true,
+    slug: 'stressed', name: 'Stressed', heading: 'When pressure narrows your view.',
     welcome: 'Pressure is heavy. Let us put down whatever is not yours to carry.',
     body: [
       'Stress often comes from carrying the whole weight of a situation at once — every deadline, every expectation, every possible outcome.',

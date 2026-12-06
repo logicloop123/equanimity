@@ -14,7 +14,7 @@ const scenes: Record<StageName, () => SceneDef> = {
   hero: () => ({
     moon: [1120, 250, 150],
     layers: [
-      { depth: 0.1, content: <><Cloud x={880} y={230} s={1.3} /><Cloud x={1360} y={170} s={0.9} /><Cloud x={430} y={300} s={0.8} fill="#6a6760" /></> },
+      { depth: 0.1, content: <><Cloud x={880} y={230} s={1.3} /><Cloud x={1360} y={170} s={0.9} /><Cloud x={430} y={300} s={0.8} fill="#6b6b69" /></> },
       { depth: 0.2, content: <Mountains peaks={[{ x: 180, h: 300, w: 320 }, { x: 560, h: 360, w: 300 }, { x: 860, h: 240, w: 260 }, { x: 1250, h: 330, w: 340 }, { x: 1560, h: 260, w: 260 }]} base={700} fill={tone.far} seed={4} /> },
       { depth: 0.25, content: <Mist y={560} h={160} opacity={0.7} /> },
       {
@@ -222,9 +222,9 @@ const scenes: Record<StageName, () => SceneDef> = {
         depth: 0.3,
         content: (
           <g>
-            <rect x="-20" y="600" width="1640" height="300" fill="#4a4843" />
+            <rect x="-20" y="600" width="1640" height="300" fill="#4a4a49" />
             {Array.from({ length: 9 }, (_, i) => (
-              <rect key={i} x={820 - (60 - i * 4) * (1 + i * 0.35)} y={612 + i * 22} width={(120 - i * 8) * (1 + i * 0.35)} height="3" fill="#e5dfd2" opacity={0.55 - i * 0.05} />
+              <rect key={i} x={820 - (60 - i * 4) * (1 + i * 0.35)} y={612 + i * 22} width={(120 - i * 8) * (1 + i * 0.35)} height="3" fill="#e6e6e4" opacity={0.55 - i * 0.05} />
             ))}
           </g>
         ),
@@ -267,20 +267,20 @@ export function Stage({ name, curtains = false, className = '' }: { name: StageN
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
         <defs>
           <radialGradient id={`sky-${name}`} cx={mx} cy={my} r="1150" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#dcd6ca" />
-            <stop offset="0.35" stopColor="#aaa59b" />
-            <stop offset="0.75" stopColor="#5d5a54" />
-            <stop offset="1" stopColor="#2b2a27" />
+            <stop offset="0" stopColor="#e0e0de" />
+            <stop offset="0.35" stopColor="#adadab" />
+            <stop offset="0.75" stopColor="#5f5f5d" />
+            <stop offset="1" stopColor="#2c2c2b" />
           </radialGradient>
           <radialGradient id="moonGlow">
-            <stop offset="0" stopColor="#f4efe4" stopOpacity="0.55" />
-            <stop offset="0.5" stopColor="#f4efe4" stopOpacity="0.12" />
-            <stop offset="1" stopColor="#f4efe4" stopOpacity="0" />
+            <stop offset="0" stopColor="#f4f4f2" stopOpacity="0.55" />
+            <stop offset="0.5" stopColor="#f4f4f2" stopOpacity="0.12" />
+            <stop offset="1" stopColor="#f4f4f2" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d7d1c4" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#d7d1c4" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#d7d1c4" stopOpacity="0" />
+            <stop offset="0" stopColor="#d9d9d7" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#d9d9d7" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#d9d9d7" stopOpacity="0" />
           </linearGradient>
           <filter id="glow" x="-1" y="-1" width="3" height="3">
             <feGaussianBlur stdDeviation="3" result="b" />
@@ -319,12 +319,12 @@ export function Curtains() {
       <defs>
         <linearGradient id="fold" x1="0" x2="1" spreadMethod="repeat" gradientTransform="scale(0.08 1)">
           <stop offset="0" stopColor="#060606" />
-          <stop offset="0.5" stopColor="#1d1c1a" />
+          <stop offset="0.5" stopColor="#1e1e1d" />
           <stop offset="1" stopColor="#060606" />
         </linearGradient>
         <linearGradient id="valance" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#050505" />
-          <stop offset="1" stopColor="#1a1917" />
+          <stop offset="1" stopColor="#1b1b1a" />
         </linearGradient>
       </defs>
       <path d="M 0 0 L 150 0 Q 120 300 70 470 Q 40 600 95 900 L 0 900 Z" fill="url(#fold)" />
