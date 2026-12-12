@@ -15,7 +15,7 @@ import NotFound from './NotFound'
 const stageFor: Record<string, StageName> = {
   anxious: 'temple', angry: 'colosseum', lost: 'horizon', unmotivated: 'mountain', heartbroken: 'garden', lonely: 'horizon',
   overwhelmed: 'temple', fearful: 'colosseum', jealous: 'academy', disappointed: 'garden', confident: 'mountain', peaceful: 'temple',
-  sad: 'garden', stressed: 'academy',
+  sad: 'garden', stressed: 'academy', guilty: 'temple', insecure: 'horizon', impatient: 'mountain', grateful: 'garden',
 }
 
 export default function MoodPage() {

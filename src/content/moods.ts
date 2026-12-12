@@ -2,7 +2,8 @@ import type { Mood } from './types'
 
 /**
  * Mood experiences. Core text for 12 moods comes from the Equanimity content library;
- * "Sad" and "Stressed" were drafted to fill gaps and are marked draft until reviewed.
+ * "Sad", "Stressed", "Guilty", "Insecure", "Impatient" and "Grateful" were written for Equanimity
+ * (Sad and Stressed reviewed and approved by the site owner).
  */
 export const moods: Mood[] = [
   {
@@ -218,6 +219,70 @@ export const moods: Mood[] = [
     reflection: 'Which part of this pressure belongs to me, and which part am I carrying for no reason?',
     practice: 'Draw two columns: "mine to do" and "not mine to decide". Act only on the first column for the next hour.',
     exercise: 'control-circle', quotes: ['e-ench-1', 's-1-2', 'e-ench-8'], related: ['is-everything-beyond-your-control', 'why-discipline-beats-motivation'],
+  },
+  {
+    slug: 'guilty', name: 'Guilty', heading: 'When you wish you had acted differently.',
+    welcome: 'Guilt means you care about acting well. That care is worth keeping — the endless self-punishment is not.',
+    body: [
+      'Guilt can be useful. It tells us that something we did fell short of what we value.',
+      'But guilt that only circles — replaying the moment, punishing ourselves again and again — rarely repairs anything.',
+      'The past is no longer within your control. What you do next is.',
+      'Stoicism asks for honest acknowledgement, a sincere attempt to make amends where possible, and a firm intention to do better — then a return to the present.',
+    ],
+    remember: ['Responsibility looks forward. Self-punishment only looks back.'],
+    principle: { name: 'Progress, not perfection', text: 'The Stoics did not expect anyone to be a perfect sage. Seneca reviewed his own faults each evening, then let the day go, resolving to do better tomorrow. The aim is steady improvement, not a lifetime of reproach.' },
+    advice: ['Name plainly what you did and why it matters to you.', 'If someone was harmed, consider a sincere apology or a practical repair.', 'Write down what you would do differently next time.', 'Notice when guilt turns into repeating the same thought — and gently stop.'],
+    reflection: 'What is one thing I can do now to put this right, or to act better next time?',
+    practice: 'Write a short, honest account of what happened, one step to repair it, and one lesson to carry forward. Then close the page.',
+    exercise: 'evening-review', quotes: ['m-10-16', 'e-ench-13', 'm-5-16'], related: ['the-evening-review', 'being-right-or-being-good'],
+  },
+  {
+    slug: 'insecure', name: 'Insecure', heading: 'When you doubt whether you are enough.',
+    welcome: 'Doubt visits everyone, including people who seem certain. You are welcome here, just as you are.',
+    body: [
+      'Insecurity often comes from measuring ourselves by things we cannot control: other people’s opinions, comparisons, appearances, approval.',
+      'Those measures move constantly, so the feeling of “not enough” never quite settles.',
+      'The Stoics suggested a steadier measure: your own character and choices. Are you trying to act with honesty, courage and kindness today?',
+      'That is a standard you can actually meet — and it does not depend on anyone else’s applause.',
+    ],
+    remember: ['Your worth is not decided by a crowd.'],
+    principle: { name: 'Look within', text: 'Marcus Aurelius reminded himself that the source of good is within, not in praise or position. Epictetus taught that other people’s opinions are not in our power — so they make a poor foundation for our sense of self.' },
+    advice: ['Notice whose approval you are seeking, and why.', 'List three things you did recently that reflect your values.', 'Reduce comparison where you can — for example, time spent scrolling.', 'Speak to yourself as you would to a friend.'],
+    reflection: 'If no one else could see or judge me, how would I want to act today?',
+    practice: 'Each evening this week, write down one moment when you acted according to your values, however small.',
+    exercise: 'evening-review', quotes: ['m-7-59', 'e-ench-13', 's-28-4'], related: ['stop-seeking-universal-approval', 'alone-or-independent'],
+  },
+  {
+    slug: 'impatient', name: 'Impatient', heading: 'When everything feels too slow.',
+    welcome: 'Waiting is hard. Let us slow down for a moment together.',
+    body: [
+      'Impatience is the gap between how fast we want things to happen and how fast they actually do.',
+      'Traffic, queues, slow progress, people who take their time — all of these can feel like obstacles placed in our way.',
+      'But many things in life ripen slowly. Effort compounds quietly before it shows.',
+      'Stoicism invites us to give full attention to the step in front of us, and to let time do the work that only time can do.',
+    ],
+    remember: ['Nothing great is produced suddenly.'],
+    principle: { name: 'Steady progress', text: 'Epictetus compared growth to a fig or a grape: first it must blossom, then bear fruit, then ripen. Pushing harder does not hurry the season. What we can do is tend the work well each day.' },
+    advice: ['Ask whether rushing would actually change the outcome.', 'Use waiting time deliberately — breathe, read, notice.', 'Measure progress over months, not days.', 'Give the person in front of you the patience you would want.'],
+    reflection: 'What am I trying to hurry that simply needs more time?',
+    practice: 'The next time you are kept waiting, take three slow breaths and notice one thing around you you have never noticed before.',
+    exercise: 'the-pause', quotes: ['e-disc-1-15', 's-1-2', 'm-2-1'], related: ['why-discipline-beats-motivation', 'can-a-stoic-be-ambitious'],
+  },
+  {
+    slug: 'grateful', name: 'Grateful', heading: 'When you notice what you have.',
+    welcome: 'What a good moment to pause in. Gratitude is worth staying with a little longer.',
+    body: [
+      'Gratitude is one of the quietest and most powerful feelings. It turns attention from what is missing to what is already here.',
+      'The Stoics knew that nothing we have is permanent. Rather than making them anxious, this helped them value things more while they had them.',
+      'Gratitude also connects us to others. Very little of what we enjoy was made by us alone.',
+      'Let this feeling settle, and consider sharing it.',
+    ],
+    remember: ['What we appreciate, we notice. What we notice, we protect.'],
+    principle: { name: 'Everything is on loan', text: 'The Stoics often reminded themselves that the people and things they loved were not truly owned, only borrowed for a time. Remembering this is not meant to sadden us, but to keep us from taking anything for granted.' },
+    advice: ['Write down three specific things you are grateful for.', 'Tell one person why you appreciate them.', 'Notice something ordinary — water, light, a meal — as if for the first time.', 'Return to this list on a harder day.'],
+    reflection: 'Who or what has made today better, and have I let them know?',
+    practice: 'Send a short message of thanks to someone who has helped you, without expecting anything in return.',
+    exercise: 'negative-visualisation', quotes: ['s-1-3', 'm-8-59', 's-9-6'], related: ['stoic-approach-to-love', 'why-wealth-does-not-make-you-happy'],
   },
 ]
 

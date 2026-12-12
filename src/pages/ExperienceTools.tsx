@@ -7,6 +7,7 @@ import { Stage } from '../components/scenes/Stage'
 import { QuoteBlock } from '../components/ui/extras'
 import { controlItems, debates, mementoReflections, negativeVisualisation, pausePassages, pausePrompts, premeditatioQuestions, stoicTest, viewFromAbove } from '../content/experiences'
 import { newEntry, upsertEntry } from '../lib/journal'
+import { useJournalLock } from '../components/ui/lock'
 import { scenarios } from '../content/practice'
 import type { ControlItem } from '../content/types'
 import { sfx } from '../lib/sound'
@@ -430,6 +431,7 @@ const emptyPlan: Plan = { fear: '', likely: '', prevent: '', respond: '', within
 export function Premeditatio() {
   const [plan, setPlan] = useLocal<Plan>('premeditatio-draft', emptyPlan)
   const [saved, setSaved] = useState(false)
+  const { locked: journalLocked } = useJournalLock()
   const filled = Object.values(plan).some((v) => v.trim())
   const save = () => {
     const e = newEntry('free')
@@ -456,7 +458,8 @@ export function Premeditatio() {
         ))}
       </div>
       <div className="mt-12 flex flex-wrap items-center gap-4" aria-live="polite">
-        <button type="button" className={solid} disabled={!filled} onClick={save}>Save to The Quiet Page</button>
+        <button type="button" className={solid} disabled={!filled || journalLocked} onClick={save}>Save to The Quiet Page</button>
+        {journalLocked && <p className="text-sm text-stone">Your journal is locked. <Link to="/journal" className="link-draw text-gold">Unlock it</Link> to save — your answers are kept here meanwhile.</p>}
         {filled && <button type="button" className={btn} onClick={() => setPlan(emptyPlan)}>Clear</button>}
         {saved && <p className="text-sm text-gold">Saved privately in <Link to="/journal#entries" className="link-draw">The Quiet Page</Link>.</p>}
       </div>

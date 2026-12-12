@@ -150,6 +150,7 @@ const moodChords: Record<string, number[]> = {
   heartbroken: [123.5, 146.8, 185], lonely: [196, 293.7], overwhelmed: [130.8, 196], fearful: [116.5, 174.6],
   jealous: [138.6, 207.7], disappointed: [123.5, 185, 220], confident: [130.8, 164.8, 196], peaceful: [174.6, 220, 261.6],
   sad: [110, 130.8, 164.8], stressed: [146.8, 220, 293.7],
+  guilty: [123.5, 155.6, 185], insecure: [138.6, 185, 233.1], impatient: [146.8, 196, 246.9], grateful: [174.6, 220, 261.6, 349.2],
 }
 
 async function playFile(path: string, bus: GainNode) {

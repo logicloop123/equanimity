@@ -31,6 +31,7 @@ const ArticlePage = lazy(() => import('./pages/ArticlePage'))
 const Journey = lazy(() => import('./pages/Journey'))
 const Settings = lazy(() => import('./pages/Settings'))
 const SearchPage = lazy(() => import('./pages/SearchPage'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 const titles: Record<string, string> = {
@@ -54,6 +55,7 @@ const titles: Record<string, string> = {
   '/journey': 'My Journey — EQUANIMITY',
   '/settings': 'Profile & Settings — EQUANIMITY',
   '/search': 'Search — EQUANIMITY',
+  '/privacy': 'Privacy — EQUANIMITY',
 }
 
 function TitleManager() {
@@ -98,6 +100,7 @@ export default function App() {
           <Route path="journey" element={<Journey />} />
           <Route path="settings" element={<Settings />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

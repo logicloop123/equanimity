@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { UnlockScreen, useJournalLock } from '../components/ui/lock'
 import { Bold, ChevronLeft, ChevronRight, Download, Heading2, Italic, List, Lock, Maximize2, Minimize2, Plus, Quote, Search, Trash2, X } from 'lucide-react'
 import { PageHero } from '../components/layout/Layout'
 import { Reveal, Rule } from '../components/ui'
 import {
-  composeBody, deleteEntry, escapeHtml, guided, kindLabel, loadEntries, moodTags, newEntry, sanitize, toMarkdown, upsertEntry, wordCount,
+  composeBody, deleteEntry, escapeHtml, guided, isLocked, kindLabel, loadEntries, lockNow, moodTags, newEntry, sanitize, toMarkdown, upsertEntry, wordCount,
   type Entry, type EntryKind,
 } from '../lib/journal'
 import { journalPrompts } from '../content/practice'
@@ -16,6 +17,12 @@ const dayKey = (iso: string) => iso.slice(0, 10)
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export default function Journal() {
+  const { locked } = useJournalLock()
+  return locked ? <UnlockScreen /> : <JournalPage />
+}
+
+function JournalPage() {
+  const { protected: isLockable } = useJournalLock()
   const [params, setParams] = useSearchParams()
   const prompt = params.get('prompt')
   const initialMode = (params.get('mode') as EntryKind) || 'free'
@@ -39,6 +46,7 @@ export default function Journal() {
   useEffect(() => () => { window.clearTimeout(timer.current); persist(latest.current) }, [])
 
   function persist(e: Entry) {
+    if (isLocked()) return
     const clean: Entry = { ...e, html: e.html ? sanitize(e.html) : undefined, body: composeBody(e) }
     const isNew = !loadEntries().some((x) => x.id === clean.id)
     upsertEntry(clean)
@@ -46,8 +54,10 @@ export default function Journal() {
   }
 
   const edit = (patch: Partial<Entry>) => {
-    const next = { ...current, ...patch, updatedAt: new Date().toISOString() }
+    // Build on the newest copy, so edits made in quick succession never undo each other.
+    const next = { ...latest.current, ...patch, updatedAt: new Date().toISOString() }
     next.body = composeBody(next)
+    latest.current = next
     setCurrent(next)
     setStatus('saving')
     window.clearTimeout(timer.current)
@@ -56,7 +66,7 @@ export default function Journal() {
 
   const switchTo = (e: Entry) => {
     window.clearTimeout(timer.current)
-    persist(current)
+    persist(latest.current)
     setCurrent(e)
     setEntries(loadEntries())
     setStatus('idle')
@@ -105,6 +115,9 @@ export default function Journal() {
               <button type="button" onClick={() => setFocus((f) => !f)} aria-pressed={focus} className="inline-flex items-center gap-2 hover:text-gold">
                 {focus ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />} {focus ? 'Exit focus' : 'Focus'}
               </button>
+              {isLockable
+                ? <button type="button" onClick={() => { window.clearTimeout(timer.current); persist(latest.current); lockNow(); sfx('click') }} className="focus-hide inline-flex items-center gap-2 hover:text-gold"><Lock className="h-3.5 w-3.5" /> Lock</button>
+                : <Link to="/settings#passcode" className="focus-hide hover:text-gold">Add a passcode</Link>}
             </span>
           </div>
 

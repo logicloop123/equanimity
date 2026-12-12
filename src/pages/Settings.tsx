@@ -3,6 +3,8 @@ import { canSpeak, defaultVoicePrefs, speak, stopSpeaking, voiceSample, voicesRe
 import { Download, Trash2 } from 'lucide-react'
 import { PageHero } from '../components/layout/Layout'
 import { applyTheme } from '../components/ui/extras'
+import { LockSettings, useJournalLock } from '../components/ui/lock'
+import { Link } from 'react-router-dom'
 import { loadEntries, toMarkdown, clearAllEntries } from '../lib/journal'
 import { getSettings, subscribe, updateSettings, sfx } from '../lib/sound'
 import { clearAll, downloadFile, exportAll, useLocal } from '../lib/store'
@@ -14,11 +16,12 @@ export default function Settings() {
   const [theme, setTheme] = useLocal<'dark' | 'light'>('theme', 'dark')
   const [activity] = useLocal<unknown[]>('activity', [])
   const s = useSyncExternalStore(subscribe, getSettings)
-  const count = useMemo(() => loadEntries().length, [activity, theme]) // refresh after changes
+  const { locked } = useJournalLock()
+  const count = useMemo(() => loadEntries().length, [activity, theme, locked]) // refresh after changes
   const date = new Date().toISOString().slice(0, 10)
 
   const clearJournal = () => {
-    if (!window.confirm(`Permanently delete all ${count} pages of The Quiet Page from this browser? This cannot be undone.`)) return
+    if (!window.confirm(`Permanently delete ${locked ? 'every' : `all ${count}`} page${count === 1 ? '' : 's'} of The Quiet Page from this browser${locked ? ', including the locked journal' : ''}? This cannot be undone.`)) return
     clearAllEntries()
     window.location.reload()
   }
@@ -69,15 +72,19 @@ export default function Settings() {
 
           <VoiceSettings />
 
+          <LockSettings />
+
           <div>
             <p className="eyebrow">Your data on this device</p>
-            <p className="mt-4 text-parchment">The Quiet Page holds <span className="text-ivory">{count}</span> {count === 1 ? 'page' : 'pages'}. Clearing your browser’s site data will erase everything, so export a copy from time to time.</p>
+            <p className="mt-4 text-parchment">
+              {locked ? 'The Quiet Page is locked — unlock it to export or count your pages.' : <>The Quiet Page holds <span className="text-ivory">{count}</span> {count === 1 ? 'page' : 'pages'}.</>} Clearing your browser’s site data will erase everything, so export a copy from time to time.
+            </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <button type="button" className={btn} disabled={count === 0} onClick={() => downloadFile(`the-quiet-page-${date}.md`, `# The Quiet Page\n\n${toMarkdown(loadEntries())}`, 'text/markdown')}><Download className="h-3.5 w-3.5" /> Journal as Markdown</button>
               <button type="button" className={btn} onClick={() => downloadFile(`equanimity-data-${date}.json`, JSON.stringify(exportAll(), null, 2))}><Download className="h-3.5 w-3.5" /> All my data (JSON)</button>
             </div>
             <div className="mt-8 flex flex-wrap gap-4">
-              <button type="button" className={danger} disabled={count === 0} onClick={clearJournal}><Trash2 className="h-3.5 w-3.5" /> Delete all journal pages</button>
+              <button type="button" className={danger} disabled={count === 0 && !locked} onClick={clearJournal}><Trash2 className="h-3.5 w-3.5" /> Delete all journal pages</button>
               <button type="button" className={danger} onClick={clearEverything}><Trash2 className="h-3.5 w-3.5" /> Delete all Equanimity data</button>
             </div>
           </div>
@@ -87,8 +94,9 @@ export default function Settings() {
             <ul className="mt-4 space-y-2 text-parchment">
               <li>— No analytics, advertising or tracking.</li>
               <li>— Your journal is never sent to any server or AI service.</li>
-              <li>— “Listen” uses your device’s built-in voice; text is not uploaded by Equanimity.</li>
+              <li>— Equanimity has no database: no one, including the site’s owner, can read your pages.</li>
             </ul>
+            <Link to="/privacy" className="link-draw mt-6 inline-block text-sm text-gold">Read the full privacy notice</Link>
           </div>
         </div>
       </section>

@@ -23,7 +23,10 @@ export interface Entry {
 
 const KEY = 'equanimity:quiet-page:entries'
 
-export const moodTags = ['Calm', 'Grateful', 'Hopeful', 'Content', 'Tired', 'Anxious', 'Sad', 'Frustrated', 'Restless', 'Proud'] as const
+export const moodTags = [
+  'Calm', 'Peaceful', 'Grateful', 'Hopeful', 'Content', 'Joyful', 'Proud', 'Inspired', 'Determined', 'Relieved', 'Nostalgic', 'Reflective',
+  'Tired', 'Restless', 'Confused', 'Lonely', 'Anxious', 'Overwhelmed', 'Sad', 'Frustrated', 'Angry', 'Guilty', 'Insecure', 'Disappointed',
+] as const
 
 export const guided = {
   morning: {
@@ -38,19 +41,181 @@ export const guided = {
   },
 }
 
-export function loadEntries(): Entry[] {
+const sortEntries = (list: Entry[]) => [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+const notify = (detail = 'quiet-page:entries') => window.dispatchEvent(new CustomEvent('equanimity:store', { detail }))
+
+function loadPlain(): Entry[] {
   try {
     const raw = localStorage.getItem(KEY)
-    const list = raw ? (JSON.parse(raw) as Entry[]) : []
-    return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    return raw ? (JSON.parse(raw) as Entry[]) : []
   } catch {
     return []
   }
 }
 
+/** Entries, newest first. While the journal is locked this returns nothing. */
+export function loadEntries(): Entry[] {
+  if (isProtected()) return unlocked ? sortEntries(unlocked) : []
+  return sortEntries(loadPlain())
+}
+
 export function saveEntries(entries: Entry[]) {
-  localStorage.setItem(KEY, JSON.stringify(entries))
-  window.dispatchEvent(new CustomEvent('equanimity:store', { detail: 'quiet-page:entries' }))
+  if (isProtected()) {
+    if (!vaultKey) return // locked: never overwrite the encrypted journal
+    unlocked = entries
+    void writeVault(entries)
+  } else {
+    localStorage.setItem(KEY, JSON.stringify(entries))
+  }
+  notify()
+}
+
+/* ───────────── Passcode lock (optional) ─────────────
+ * When switched on, entries are encrypted in this browser with AES-GCM (256-bit),
+ * using a key derived from the passcode with PBKDF2 (SHA-256, 310,000 rounds).
+ * The passcode itself is never stored, so it cannot be recovered if forgotten.
+ * Decrypted pages are kept only in memory, and are forgotten on reload, on "Lock",
+ * or after the tab has been in the background for 5 minutes.
+ */
+const VAULT = 'equanimity:quiet-page:vault'
+interface Vault { v: 1; salt: string; iv: string; data: string }
+let vaultKey: CryptoKey | null = null
+let unlocked: Entry[] | null = null
+let writing: Promise<void> = Promise.resolve()
+
+function b64(b: ArrayBuffer | Uint8Array) {
+  const bytes = b instanceof Uint8Array ? b : new Uint8Array(b)
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+function unb64(s: string): Uint8Array<ArrayBuffer> {
+  const bin = atob(s)
+  const out = new Uint8Array(new ArrayBuffer(bin.length))
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+export const isProtected = () => localStorage.getItem(VAULT) !== null
+export const isLocked = () => isProtected() && !vaultKey
+
+async function deriveKey(passcode: string, salt: Uint8Array<ArrayBuffer>) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passcode), 'PBKDF2', false, ['deriveKey'])
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310_000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+}
+
+function readVault(): Vault | null {
+  try { return JSON.parse(localStorage.getItem(VAULT) ?? 'null') } catch { return null }
+}
+
+function writeVault(entries: Entry[], key = vaultKey, salt?: string) {
+  const write = writing.then(async () => {
+    if (!key) return
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(entries)))
+    const vault: Vault = { v: 1, salt: salt ?? readVault()!.salt, iv: b64(iv), data: b64(data) }
+    localStorage.setItem(VAULT, JSON.stringify(vault))
+  })
+  writing = write.catch(() => {}) // one failed write must never block later ones
+  return write
+}
+
+async function openVault(passcode: string): Promise<{ key: CryptoKey; entries: Entry[] } | null> {
+  const v = readVault()
+  if (!v) return null
+  try {
+    const key = await deriveKey(passcode, unb64(v.salt))
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.data))
+    return { key, entries: JSON.parse(new TextDecoder().decode(plain)) }
+  } catch {
+    return null // wrong passcode
+  }
+}
+
+/** Switch the lock on: encrypt every existing page, then remove the unencrypted copy. */
+export async function enableLock(passcode: string) {
+  const entries = loadPlain()
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const key = await deriveKey(passcode, salt)
+  try {
+    await writeVault(entries, key, b64(salt))
+    // Prove the encrypted copy opens before removing the readable one.
+    if (!(await openVault(passcode))) throw new Error('verify')
+  } catch {
+    localStorage.removeItem(VAULT)
+    return false
+  }
+  vaultKey = key
+  unlocked = entries
+  localStorage.removeItem(KEY)
+  notify('quiet-page:lock')
+  return true
+}
+
+export async function unlock(passcode: string) {
+  const r = await openVault(passcode)
+  if (!r) return false
+  vaultKey = r.key
+  unlocked = r.entries
+  notify('quiet-page:lock')
+  return true
+}
+
+export function lockNow() {
+  if (!isProtected()) return
+  vaultKey = null
+  unlocked = null
+  notify('quiet-page:lock')
+}
+
+/** Switch the lock off (needs the passcode): pages are stored unencrypted again. */
+export async function disableLock(passcode: string) {
+  await writing // let any save in progress finish first
+  const r = await openVault(passcode)
+  if (!r) return false
+  localStorage.setItem(KEY, JSON.stringify(r.entries))
+  localStorage.removeItem(VAULT)
+  vaultKey = null
+  unlocked = null
+  notify('quiet-page:lock')
+  return true
+}
+
+export async function changePasscode(oldCode: string, newCode: string) {
+  await writing
+  const r = await openVault(oldCode)
+  if (!r) return false
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const key = await deriveKey(newCode, salt)
+  await writeVault(r.entries, key, b64(salt))
+  vaultKey = key
+  unlocked = r.entries
+  notify('quiet-page:lock')
+  return true
+}
+
+// Lock automatically after the tab has been in the background for 5 minutes.
+if (typeof document !== 'undefined') {
+  let hiddenAt = 0
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now()
+    else if (hiddenAt && Date.now() - hiddenAt > 5 * 60_000) lockNow()
+  })
+  // Another tab changed the journal: pick up its pages, so neither tab overwrites the other.
+  window.addEventListener('storage', async (e) => {
+    if (e.key !== VAULT || !vaultKey) return
+    const v = readVault()
+    const key = vaultKey
+    try {
+      if (!v) throw new Error('lock removed')
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.data))
+      if (vaultKey === key) unlocked = JSON.parse(new TextDecoder().decode(plain))
+    } catch {
+      vaultKey = null // passcode changed or removed elsewhere
+      unlocked = null
+    }
+    notify('quiet-page:lock')
+  })
 }
 
 export function newEntry(kind: EntryKind = 'free'): Entry {
@@ -72,8 +237,13 @@ export function deleteEntry(id: string) {
   saveEntries(loadEntries().filter((e) => e.id !== id))
 }
 
+/** Erase every page — including an encrypted journal whose passcode was forgotten. */
 export function clearAllEntries() {
   localStorage.removeItem(KEY)
+  localStorage.removeItem(VAULT)
+  vaultKey = null
+  unlocked = null
+  notify('quiet-page:lock')
 }
 
 export const kindLabel: Record<EntryKind, string> = { free: 'Free writing', morning: 'Morning', evening: 'Evening review', control: 'Dichotomy of Control' }

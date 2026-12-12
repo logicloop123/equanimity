@@ -95,7 +95,10 @@ function Footer() {
             <span className="text-parchment"> “An Equanimity reflection” </span>
             are original writing inspired by Stoic ideas, never attributed to an ancient author.
           </p>
-          <Link to="/settings" className="link-draw mt-6 inline-block text-sm text-parchment">Profile &amp; settings</Link>
+          <p className="mt-6 flex gap-6 text-sm">
+            <Link to="/settings" className="link-draw text-parchment">Profile &amp; settings</Link>
+            <Link to="/privacy" className="link-draw text-parchment">Privacy</Link>
+          </p>
         </div>
       </div>
       <p className="mx-auto mt-16 max-w-[1300px] text-xs tracking-[0.2em] text-ash">© {new Date().getFullYear()} EQUANIMITY · ALL ILLUSTRATIONS ORIGINAL</p>
